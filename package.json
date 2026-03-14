@@ -1,0 +1,30 @@
+{
+  "name": "code-exercise",
+  "version": "1.0.0",
+  "description": "JavaScript playground with unit testing",
+  "main": "code1.js",
+  "scripts": {
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage"
+  },
+  "keywords": [
+    "playground",
+    "testing",
+    "jest"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "jest": "^29.7.0"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "coverageDirectory": "coverage",
+    "collectCoverageFrom": [
+      "*.js",
+      "!*.test.js",
+      "!coverage/**"
+    ]
+  }
+}
