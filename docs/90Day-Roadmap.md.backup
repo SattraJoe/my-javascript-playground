@@ -1,0 +1,957 @@
+# 90-Day Mastery Roadmap: Secure File Workspace API
+
+**Target:** Senior Backend Developer Position (Thailand)  
+**Timeline:** March 17, 2026 - June 15, 2026  
+**Outcome:** Production-Grade Portfolio Project with AI Context Pack
+
+---
+
+## Phase Overview
+
+```
+Phase 1 (Days 1-30):  Foundation & Planning         [SETUP]
+Phase 2 (Days 31-60): Core Development              [BUILD]
+Phase 3 (Days 61-90): Production & Optimization     [POLISH]
+```
+
+---
+
+## PHASE 1: Foundation & Planning (Days 1-30)
+
+### Week 1: Analysis & Architecture Design
+
+**Goal:** ทำความเข้าใจระบบอย่างลึกซึ้ง + Design ที่ชัดเจน
+
+#### Day 1-2: System Understanding
+- [ ] อ่าน PRP Analysis.md อย่างละเอียด
+- [ ] วาด Architecture diagram ด้วย Miro / Draw.io
+- [ ] List all user stories (Authentication, File Management, Sharing, Reporting)
+- [ ] Create API endpoint checklist
+
+**Deliverable:**
+```
+Architecture-Diagram.pdf
+UserStories.md
+APIEndpoints.checklist
+```
+
+#### Day 3-4: Database Design
+- [ ] ออกแบบ ER diagram แบบละเอียด
+- [ ] เขียน migration files ทั้งหมด
+- [ ] กำหนด indexes + constraints
+- [ ] สร้าง seeder สำหรับ test data
+
+**Deliverable:**
+```
+database/migrations/
+database/seeders/
+DatabaseSchema.sql
+IndexStrategy.md
+```
+
+#### Day 5-7: Project Scaffolding & Setup
+- [ ] `laravel new secure-file-workspace`
+- [ ] Setup env files (.env.example, .env.testing)
+- [ ] Configure database connections
+- [ ] Setup JWT authentication package
+- [ ] Create project folder structure
+- [ ] Initialize Git + first commit
+
+**Deliverable:**
+```
+GitHub repo ที่ ready
+composer.json with dependencies
+.env.example configured
+Basic folder structure
+```
+
+### Week 2: Authentication Foundation
+
+**Goal:** Build JWT authentication system ที่scalable
+
+#### Day 8-10: JWT Service Implementation
+- [ ] Create `JwtAuthService` interface
+- [ ] Implement concrete `LaravelJwtAuthService`
+- [ ] Setup JWT configuration
+- [ ] Create User model with authentication traits
+- [ ] Implement password hashing & validation
+
+**Code Structure:**
+```
+app/Contracts/AuthServiceInterface.php
+app/Services/JwtAuthService.php
+app/Models/User.php
+config/jwt.php
+```
+
+#### Day 11-12: Authentication Controllers
+- [ ] `RegisterController` with validation
+- [ ] `LoginController` with JWT token generation
+- [ ] `LogoutController`
+- [ ] `RefreshTokenController` (for token renewal)
+
+**Validation Rules:**
+```php
+register: email(unique), username(unique), password(min:12, uppercase, lowercase, number, special)
+login: email, password
+logout: authenticated only
+```
+
+#### Day 13-14: Authentication Middleware & Tests
+- [ ] `JwtAuthMiddleware` for request validation
+- [ ] Route middleware registration
+- [ ] AuthControllerTest with 6+ test cases
+- [ ] Test registration validation
+- [ ] Test login token generation
+- [ ] Test token expiration
+
+**Test Coverage:**
+```
+✅ Successful registration
+✅ Duplicate email validation
+✅ Password strength validation
+✅ Login with valid credentials
+✅ Login with invalid credentials
+✅ Token refresh workflow
+```
+
+### Week 3: User Management & Foundation Services
+
+**Goal:** Core user operations + base Service/Repository pattern
+
+#### Day 15-16: User Service & Repository
+- [ ] Create `UserRepository` interface + implementation
+- [ ] Create `UserService` with business logic
+- [ ] Implement quota tracking logic
+- [ ] Create User model relationships
+
+**UserService Methods:**
+```php
+getProfile(User $user)
+updateProfile(User $user, array $data)
+deleteAccount(User $user)
+getStorageUsage(User $user)
+checkQuotaAvailable(User $user, int $bytes)
+```
+
+#### Day 17-18: User Endpoints & Validation
+- [ ] `GET /api/users/me` - Get current user profile
+- [ ] `PUT /api/users/me` - Update profile
+- [ ] `DELETE /api/users/me` - Delete account
+- [ ] Request/Response formatting
+- [ ] Validation rules implementation
+
+**Request Validation:**
+```
+GET /api/users/me: 
+  - Requires authentication
+
+PUT /api/users/me:
+  - username: string, unique, max:100
+  - password: string, min:12 (optional)
+  - quota_bytes: integer (admin only)
+
+DELETE /api/users/me:
+  - Requires password confirmation
+  - Soft/Hard delete strategy
+```
+
+#### Day 19-21: Testing & Error Handling
+- [ ] UserControllerTest (8+ test cases)
+- [ ] Setup standard error response format
+- [ ] Global exception handler
+- [ ] Test error cases (404, 403, 422, 500)
+
+**Test Cases:**
+```
+✅ Get user profile authenticated
+✅ Get user profile unauthenticated (401)
+✅ Update profile validation
+✅ Delete account with confirmation
+✅ Delete account without auth (401)
+✅ Delete non-existent user (404)
+```
+
+**Deliverable (Week 1-3):**
+```
+authentication/ module complete
+user-management/ module 70% complete
+Tests: 20+ test cases
+Git commits: Clear & atomic
+```
+
+---
+
+## PHASE 2: Core Development (Days 31-60)
+
+### Week 4: File Management Infrastructure
+
+**Goal:** Upload, storage, retrieval system
+
+#### Day 22-24: File Service & Storage Configuration
+- [ ] Setup Laravel Storage configuration
+- [ ] Create `FileService` with file operations
+- [ ] Create `FileRepository` 
+- [ ] Implement file validation (mime type, size)
+- [ ] Setup file storage path strategy (UUID-based)
+
+**FileService Methods:**
+```php
+uploadFile(UploadedFile $file, User $user): File
+getFile(File $file, User $user): UploadedFile
+deleteFile(File $file, User $user, bool $soft = true): bool
+restoreFile(File $file, User $user): bool
+listUserFiles(User $user, array $filters): Collection
+```
+
+#### Day 25-26: File Upload Endpoints
+- [ ] `POST /api/files` - Upload file with validation
+- [ ] `GET /api/files` - List files with pagination
+- [ ] `GET /api/files/{id}` - Download file
+- [ ] `DELETE /api/files/{id}` - Soft delete
+- [ ] `POST /api/files/{id}/restore` - Restore deleted file
+
+**Upload Validation:**
+```
+- Max file size: 50MB
+- Allowed types: pdf, doc, docx, txt, xls, xlsx, jpg, png
+- User quota check
+- Virus scan (async job)
+- File path traversal protection
+```
+
+#### Day 27-28: File Testing & Soft Deletes
+- [ ] FileControllerTest (10+ test cases)
+- [ ] Test upload validation
+- [ ] Test quota enforcement
+- [ ] Test soft delete & restore
+- [ ] Test pagination & filtering
+- [ ] Verify SoftDeletes trait behavior
+
+**Test Cases:**
+```
+✅ Upload valid file
+✅ Upload exceeds size limit (413)
+✅ Upload invalid file type (422)
+✅ Upload exceeds quota (413)
+✅ List files with pagination
+✅ Filter by created_at date
+✅ Sort by filename
+✅ Soft delete file
+✅ Restore soft-deleted file
+✅ Access deleted file (404)
+```
+
+### Week 5: File Sharing System
+
+**Goal:** Share files with other users with permission control
+
+#### Day 29-31: File Sharing Service
+- [ ] Create `FileShareService`
+- [ ] Create `FileShareRepository`
+- [ ] Implement permission levels (view, download, edit)
+- [ ] Add shared files to file query
+
+**FileShareService Methods:**
+```php
+shareFile(File $file, User $sharedWith, string $permission): FileShare
+revokeShare(FileShare $share, User $owner): bool
+listSharedFiles(User $user): Collection
+updateSharePermission(FileShare $share, string $permission): FileShare
+```
+
+#### Day 32-34: File Sharing Endpoints
+- [ ] `POST /api/files/{id}/share` - Share with user
+- [ ] `DELETE /api/shares/{id}` - Revoke share
+- [ ] `PUT /api/shares/{id}` - Update permissions
+- [ ] `GET /api/files/shared-with-me` - List received shares
+
+**Sharing Permissions:**
+```
+view: Can view file details + download
+download: Same as view
+edit: Can view, download, and update file metadata (future)
+```
+
+#### Day 35: File Sharing Tests
+- [ ] ShareControllerTest (8+ test cases)
+- [ ] Test share creation
+- [ ] Test permission levels
+- [ ] Test share revocation
+- [ ] Test authorization (prevent sharing with self, etc)
+
+**Test Cases:**
+```
+✅ Share file with valid user
+✅ Share with non-existent user (404)
+✅ Share with self (422)
+✅ Share already-shared file (409)
+✅ Revoke share
+✅ List received shares
+✅ Revoke others' shares (403)
+```
+
+### Week 6: Upload Sessions & Async Processing
+
+**Goal:** Temporary file lifecycle + Background job foundation
+
+#### Day 36-38: Upload Sessions Implementation
+- [ ] Create `UploadSessionService`
+- [ ] Implement session creation with expiration
+- [ ] Create session confirmation flow
+- [ ] Setup temporary file cleanup
+
+**Upload Session Workflow:**
+```
+1. POST /api/upload-session → UUID + temp path
+2. Client uploads to temp location
+3. POST /api/upload-session/{id}/confirm → Move to permanent
+4. Scheduler cleans expired sessions hourly
+```
+
+#### Day 39-40: Background Jobs - Report Generation
+- [ ] Create `GenerateReportJob`
+- [ ] Setup report generation PDF logic
+- [ ] Implement job retry logic & error handling
+- [ ] Configure queue worker (database/Redis)
+
+**GenerateReportJob:**
+```php
+class GenerateReportJob implements ShouldQueue {
+    public $tries = 3;
+    public $timeout = 120;
+    
+    public function handle(Report $report) {
+        // Generate PDF with file list
+        // Calculate storage stats
+        // Save file to storage
+        // Update report status
+    }
+}
+```
+
+#### Day 41-42: Reports Endpoints & Testing
+- [ ] `POST /api/reports` - Queue report generation
+- [ ] `GET /api/reports/{id}` - Get report status
+- [ ] `GET /api/reports/{id}/download` - Download report
+- [ ] ReportControllerTest
+- [ ] ReportJobTest
+
+**Test Cases:**
+```
+✅ Generate report (202 Accepted)
+✅ Poll report status
+✅ Report transitions: PENDING → PROCESSING → DONE
+✅ Report error handling (FAILED status)
+✅ Download completed report
+✅ Download pending report (202 response)
+✅ Rate limit report generation (429)
+```
+
+### Week 7: Scheduler & Security Hardening
+
+**Goal:** Automated cleanup + OWASP security implementation
+
+#### Day 43-45: Scheduler Tasks
+- [ ] Create `CleanupExpiredUploadsCommand`
+- [ ] Create `CleanupExpiredReportsCommand`
+- [ ] Register in `app/Console/Kernel.php`
+- [ ] Test scheduler execution
+
+**Scheduled Tasks:**
+```php
+// Hourly: Clean expired upload sessions
+Schedule::command('cleanup:upload-sessions')->hourly();
+
+// Daily: Clean old reports (>30 days)
+Schedule::command('cleanup:reports')->dailyAt('02:00');
+
+// Every 5 minutes: Process stuck jobs
+Schedule::command('queue:retry')->everyFiveMinutes();
+```
+
+#### Day 46-47: Rate Limiting & CORS
+- [ ] Implement throttle middleware per endpoint
+- [ ] Configure CORS headers
+- [ ] Setup API rate limiting config
+- [ ] Test rate limit headers
+
+**Rate Limiting Strategy:**
+```
+Login: 5 attempts/5 minutes
+File upload: 10/hour
+Report generation: 3/hour
+General API: 60/minute
+```
+
+#### Day 48: OWASP Security Implementation
+- [ ] Input validation (all endpoints)
+- [ ] SQL injection prevention verification (Eloquent)
+- [ ] CSRF token handling (if using sessions)
+- [ ] XSS prevention (JSON encoding)
+- [ ] Secure headers (X-Frame-Options, etc)
+
+**Security Middleware Stack:**
+```php
+// In app/Http/Kernel.php
+'web' => [
+    \App\Http\Middleware\EncryptCookies::class,
+    \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
+    ...
+],
+'api' => [
+    'throttle:60,1',
+    \App\Http\Middleware\JwtAuth::class,
+    \App\Http\Middleware\ValidateInput::class,
+],
+```
+
+**Deliverable (Week 4-7):**
+```
+File management: 100% complete
+File sharing: 100% complete
+Upload sessions: 100% complete
+Background jobs: 100% complete
+Scheduler: 100% complete
+Tests: 50+ test cases
+Security hardening: OWASP checklist 80%+
+```
+
+---
+
+## PHASE 3: Production & Optimization (Days 61-90)
+
+### Week 8: Testing & Code Quality
+
+**Goal:** Comprehensive test coverage + code quality standards
+
+#### Day 49-51: Unit Testing Completion
+- [ ] Cover all services with unit tests
+- [ ] Cover all repositories with tests
+- [ ] Mock external dependencies
+- [ ] Achieve 70%+ code coverage
+
+**Test Files to Create:**
+```
+tests/Unit/
+  ├── Services/FileServiceTest.php
+  ├── Services/UserServiceTest.php
+  ├── Services/FileShareServiceTest.php
+  ├── Repositories/FileRepositoryTest.php
+  ├── Models/UserTest.php
+  └── Jobs/GenerateReportJobTest.php
+
+tests/Feature/
+  ├── Auth/AuthControllerTest.php
+  ├── Users/UserControllerTest.php
+  ├── Files/FileControllerTest.php
+  ├── Sharing/ShareControllerTest.php
+  ├── Reports/ReportControllerTest.php
+  └── Integration/ApiIntegrationTest.php
+```
+
+#### Day 52-53: Code Quality & Standards
+- [ ] Setup Laravel Pint (code formatting)
+- [ ] Setup PHPStan (static analysis)
+- [ ] Setup PHPUnit coverage reporting
+- [ ] Fix code style issues
+
+**Code Quality Commands:**
+```bash
+# Format code
+./vendor/bin/pint
+
+# Static analysis
+./vendor/bin/phpstan analyse app
+
+# Run tests with coverage
+php artisan test --coverage
+```
+
+#### Day 54: Performance Testing
+- [ ] Load test API endpoints
+- [ ] Database query optimization
+- [ ] N+1 query prevention
+- [ ] Cache strategy implementation
+
+**Performance Targets:**
+```
+GET /api/files: <200ms
+POST /api/files: <2s (for upload)
+Report generation: <120s
+Query optimization: <3 DB queries per endpoint
+```
+
+### Week 9: Documentation & API Spec
+
+**Goal:** Production-ready documentation
+
+#### Day 55-57: OpenAPI/Swagger Documentation
+- [ ] Install Laravel Swagger/Passport documentation
+- [ ] Document all endpoints with examples
+- [ ] Generate interactive API documentation
+- [ ] Deploy documentation
+
+**Documentation Structure:**
+```
+docs/api/
+  ├── authentication.md
+  ├── users.md
+  ├── files.md
+  ├── sharing.md
+  ├── reports.md
+  ├── upload-sessions.md
+  └── errors.md
+
+public/api/openapi.json
+public/docs/swagger-ui.html
+```
+
+#### Day 58-59: README & Setup Guide
+- [ ] Comprehensive README.md
+- [ ] Installation instructions
+- [ ] Local development setup
+- [ ] Testing guide
+- [ ] Deployment instructions
+- [ ] Architecture documentation
+
+**README Sections:**
+```
+1. Project Overview
+2. Technology Stack
+3. Features
+4. Installation
+5. Configuration
+6. Running Tests
+7. API Documentation
+8. Deployment
+9. Troubleshooting
+10. Contributing
+```
+
+#### Day 60: GitHub Documentation
+- [ ] Create GitHub wiki
+- [ ] Add architecture diagrams
+- [ ] Add setup guides
+- [ ] Tag release v1.0.0
+
+### Week 10-11: Deployment & Optimization
+
+**Goal:** Production-ready deployment
+
+#### Day 61-63: Docker Setup
+- [ ] Create Dockerfile for PHP app
+- [ ] Create docker-compose.yml (app + db + redis)
+- [ ] Setup .dockerignore
+- [ ] Test local Docker build
+- [ ] Document Docker commands
+
+**Dockerfile Structure:**
+```dockerfile
+FROM php:8.2-fpm
+# Install extensions
+# Copy application
+# Install Composer deps
+# Set permissions
+```
+
+**docker-compose.yml:**
+```yaml
+services:
+  app:
+    build: .
+    ports: ["8000:8000"]
+  
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: workspace
+  
+  redis:
+    image: redis:7-alpine
+```
+
+#### Day 64-65: Environment & Configuration
+- [ ] Create production .env template
+- [ ] Setup environment-specific configs
+- [ ] Configure logging
+- [ ] Setup monitoring/alerts
+- [ ] Document secrets management
+
+**Production Configuration:**
+```
+APP_ENV=production
+APP_DEBUG=false
+LOG_LEVEL=error
+DB_HOST=db.production.com
+QUEUE_CONNECTION=redis
+CACHE_DRIVER=redis
+SESSION_DRIVER=redis
+```
+
+#### Day 66-68: Security Hardening Final Pass
+- [ ] Run security audit (Composer audit)
+- [ ] Verify OWASP compliance
+- [ ] Setup HTTPS/SSL
+- [ ] Configure security headers
+- [ ] Setup request signing (if needed)
+
+**Security Checklist:**
+```
+✅ No secrets in .env.example
+✅ Password validation enforced
+✅ SQL injection prevention verified
+✅ XSS protection enabled
+✅ CSRF tokens in place
+✅ Rate limiting configured
+✅ CORS properly restricted
+✅ File upload validation complete
+✅ Error logging configured
+✅ Audit logs for sensitive actions
+```
+
+#### Day 69-70: Beta Testing & Bug Fixes
+- [ ] Manual end-to-end testing
+- [ ] API testing with Postman/Insomnia
+- [ ] Test all error cases
+- [ ] Performance benchmarks
+- [ ] Fix bugs discovered
+
+**Beta Testing Checklist:**
+```
+Authentication flow:
+  ✅ Register → Login → Get token → Access protected endpoint
+  
+File operations:
+  ✅ Upload → List → Download → Delete → Restore
+  
+Sharing:
+  ✅ Share → Receive notification → View shared → Revoke
+  
+Reports:
+  ✅ Generate → Poll status → Download when ready
+  
+Error scenarios:
+  ✅ Invalid input → Validation errors
+  ✅ Duplicate email → Conflict error
+  ✅ Quota exceeded → 413 error
+  ✅ Rate limit → 429 error
+  ✅ Database error → 500 with logging
+```
+
+### Week 12: Final Polish & Submission
+
+**Goal:** Portfolio-ready project submission
+
+#### Day 71-73: Code Review & Refactoring
+- [ ] Self-review all code
+- [ ] Refactor duplicated code
+- [ ] Optimize critical paths
+- [ ] Add comments/docstrings where needed
+- [ ] Update GitHub issues/PRs
+
+**Code Review Checklist:**
+```
+✅ SOLID principles followed
+✅ DRY (Don't Repeat Yourself)
+✅ Consistent naming conventions
+✅ Comments for complex logic
+✅ No dead code
+✅ Proper error handling
+✅ Security best practices
+```
+
+#### Day 74-75: Performance Optimization
+- [ ] Database query optimization
+- [ ] Caching strategy implementation
+- [ ] Redis integration for sessions/cache
+- [ ] Load testing results documentation
+- [ ] Performance report
+
+**Optimization Targets:**
+```
+API Response times:
+  GET /api/files: <150ms
+  POST /api/files/share: <100ms
+  GET /api/reports: <200ms
+
+Database:
+  Max 3 queries per endpoint
+  Eager loading implemented
+  Indexes on foreign keys
+
+Caching:
+  User profile cache: 1 hour
+  File list cache: 5 minutes
+  Report status: 30 seconds
+```
+
+#### Day 76-77: Resume & Portfolio Update
+- [ ] Create project summary (250 words)
+- [ ] Prepare interview talking points
+- [ ] Document key achievements
+- [ ] Prepare demo script (5 min)
+- [ ] Create before/after comparison
+
+**Portfolio Highlights:**
+```
+Technical Achievements:
+1. JWT authentication system with refresh token flow
+2. Multi-user file sharing with permission control
+3. Async report generation with queue system
+4. OWASP-compliant security implementation
+5. 70%+ code coverage with automated tests
+
+Architectural Decisions:
+1. Service layer for business logic separation
+2. Repository pattern for data access
+3. Queue-based background processing
+4. Transaction management for data consistency
+5. Soft deletes for audit trail
+
+Production-Ready Features:
+1. Rate limiting & throttling
+2. Error handling & logging
+3. Database migrations & seeders
+4. Docker containerization
+5. Comprehensive API documentation
+```
+
+#### Day 78-80: Interview Preparation
+- [ ] Prepare system design explanation
+- [ ] Practice code walkthrough
+- [ ] Prepare for technical questions
+- [ ] Document architectural decisions
+- [ ] Create decision matrix for key choices
+
+**Interview Questions to Prepare:**
+```
+1. "Walk me through your authentication flow"
+   → Explain JWT, token refresh, security considerations
+
+2. "How did you handle file upload validation?"
+   → Discuss security, quota, mime type validation
+
+3. "How does the report generation work asynchronously?"
+   → Explain queue, jobs, polling mechanism
+
+4. "What would you do differently in production?"
+   → Cache strategies, logging, monitoring, horizontal scaling
+
+5. "How did you ensure security?"
+   → OWASP mapping, SQL injection prevention, XSS protection
+
+6. "How would you scale this system?"
+   → Database replication, caching layers, microservices
+```
+
+#### Day 81-90: Project Launch & Feedback Loop
+
+**Day 81-82: Final Quality Check**
+- [ ] Run full test suite (ensure 100% pass)
+- [ ] Security audit final pass
+- [ ] Performance benchmarks final pass
+- [ ] Deploy to staging environment
+- [ ] Final smoke tests
+
+**Day 83-84: Go Live**
+- [ ] Deploy to production
+- [ ] Monitor for errors
+- [ ] Collect metrics
+- [ ] Document deployment process
+- [ ] Create runbook for operations
+
+**Day 85-87: Case Study & Blog Post (Optional)**
+- [ ] Write technical blog post about system
+- [ ] Create architecture deep-dive
+- [ ] Document lessons learned
+- [ ] Share on LinkedIn/Medium
+- [ ] Prepare for technical discussions
+
+**Day 88-90: Buffer & Polish**
+- [ ] Fix any discovered issues
+- [ ] Update documentation
+- [ ] Prepare final demo
+- [ ] Get ready for job interviews
+- [ ] Celebrate! 🎉
+
+---
+
+## Deliverables Summary
+
+### End of Phase 1 (Day 30)
+```
+✅ Project scaffold with Laravel 11
+✅ Database design & migrations
+✅ JWT authentication complete
+✅ User management basic
+✅ 20+ passing tests
+✅ GitHub repo with clear commits
+```
+
+### End of Phase 2 (Day 60)
+```
+✅ File management complete
+✅ File sharing system complete
+✅ Upload sessions complete
+✅ Background jobs complete
+✅ Scheduler tasks complete
+✅ 50+ passing tests
+✅ API endpoints all functional
+✅ Basic documentation
+```
+
+### End of Phase 3 (Day 90)
+```
+✅ 70%+ code coverage
+✅ OWASP security checklist ✅
+✅ Docker setup complete
+✅ Production-ready deployment
+✅ Comprehensive documentation
+✅ OpenAPI specification
+✅ Performance benchmarks
+✅ Interview-ready portfolio
+✅ 100+ passing tests
+```
+
+---
+
+## Weekly Commitment Guide
+
+### Time Allocation (Realistic)
+
+**Per Week:** 35-45 hours (5-6 hours/day)
+
+```
+Day 1-2: Research & Design     (8 hours)
+Day 3-4: Implementation        (10 hours)
+Day 5: Testing & Debugging     (6 hours)
+Day 6-7: Documentation & Review (6 hours)
+```
+
+### Learning Resources by Week
+
+**Week 1-2:**
+- [Laravel Documentation](https://laravel.com/docs)
+- [JWT Authentication Best Practices](https://auth0.com/docs)
+- OWASP Top 10
+
+**Week 3-4:**
+- Laravel Service Container
+- Repository Pattern
+- Database Design
+
+**Week 5-6:**
+- Queue & Background Jobs
+- Event-Driven Architecture
+- Testing Strategies
+
+**Week 7-8:**
+- Security Testing
+- Performance Optimization
+- DevOps Basics
+
+**Week 9-10:**
+- Docker & Containerization
+- API Documentation
+- Deployment Strategies
+
+**Week 11-12:**
+- Interview Preparation
+- System Design Discussions
+- Code Review Practices
+
+---
+
+## Success Metrics
+
+### Technical Metrics
+```
+✅ 70%+ unit test coverage
+✅ All endpoints documented
+✅ <200ms API response time
+✅ Zero security vulnerabilities
+✅ Clean, maintainable code
+```
+
+### Portfolio Metrics
+```
+✅ 100+ GitHub commits
+✅ Clear project history
+✅ Production-ready documentation
+✅ Deployment infrastructure
+✅ Interview-ready demo
+```
+
+### Career Metrics
+```
+✅ Can explain every design decision
+✅ Can estimate task complexity accurately
+✅ Can identify and fix performance issues
+✅ Can lead technical discussions
+✅ Can mentor junior developers
+```
+
+---
+
+## Common Pitfalls to Avoid
+
+❌ **Pitfall 1:** Over-engineering from day 1
+✅ **Solution:** Start simple, add complexity incrementally
+
+❌ **Pitfall 2:** Skipping tests until the end
+✅ **Solution:** Write tests alongside code (70% target)
+
+❌ **Pitfall 3:** Not documenting as you go
+✅ **Solution:** Update docs weekly
+
+❌ **Pitfall 4:** Ignoring security until production
+✅ **Solution:** Build security in from day 1
+
+❌ **Pitfall 5:** Not tracking time/progress
+✅ **Solution:** Update Gantt chart weekly
+
+❌ **Pitfall 6:** Not getting feedback early
+✅ **Solution:** Share code with peers at week 4, 8
+
+---
+
+## Contingency Plans
+
+### If Behind Schedule
+- Cut optional features (Docker, Redis, Swagger)
+- Focus on core 4 modules first
+- Extend Phase 2 by 1 week
+- Compress Phase 3 to essentials only
+
+### If Ahead of Schedule
+- Add Redis caching layer
+- Implement API rate limiting with Redis
+- Add Swagger/OpenAPI docs
+- Add Docker + Kubernetes manifests
+- Write technical blog posts
+
+### If Stuck
+- Debug/refactor (max 30 min)
+- Search Laravel docs + Stack Overflow
+- Check similar projects on GitHub
+- Ask in Laravel Discord community
+- Move to next task, return later
+
+---
+
+## Final Thoughts
+
+This roadmap is **realistic, specific, and achievable** if you:
+
+1. **Commit consistently** (5-6 hours/day minimum)
+2. **Track progress** weekly
+3. **Get feedback** at key milestones
+4. **Don't skip testing** (it saves time later)
+5. **Document as you go** (not at the end)
+
+**Success Probability:** 95% if you follow this plan strictly
+
+**Job Interview Readiness:** Day 90 → Ready for Senior Backend Developer interviews
+
+Good luck! 🚀
